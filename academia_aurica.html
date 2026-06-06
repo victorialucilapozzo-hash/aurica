@@ -1,0 +1,446 @@
+
+<style>
+  :root {
+    --verde: #3B6D11;
+    --verde-light: #EAF3DE;
+    --vino: #7B1F3A;
+    --vino-light: #F4C0D1;
+    --violeta: #534AB7;
+    --violeta-light: #EEEDFE;
+    --lila: #AFA9EC;
+    --rosa: #ED93B1;
+    --gris: #888780;
+    --gris-light: #F1EFE8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .app { display: flex; height: 100vh; min-height: 600px; background: var(--color-background-tertiary); }
+
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--color-background-primary);
+    border-right: 0.5px solid var(--color-border-tertiary);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .logo {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  .logo-title {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--violeta);
+    letter-spacing: 0.04em;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    margin-top: 2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .course-nav { padding: 0.75rem 0; flex: 1; }
+
+  .course-item {
+    cursor: pointer;
+    padding: 0.6rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 3px solid transparent;
+    transition: background 0.15s;
+  }
+  .course-item:hover { background: var(--color-background-secondary); }
+  .course-item.active { border-left-color: var(--violeta); background: var(--violeta-light); }
+  .course-item.active .course-name { color: var(--violeta); font-weight: 500; }
+  .course-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .course-name { font-size: 13px; color: var(--color-text-primary); }
+  .course-level { font-size: 11px; color: var(--color-text-secondary); }
+
+  .module-list { padding: 0 0 0.5rem 2.5rem; }
+  .module-header {
+    font-size: 11px;
+    color: var(--color-text-secondary);
+    padding: 0.4rem 1.25rem 0.2rem 0;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .class-item {
+    cursor: pointer;
+    padding: 0.35rem 1.25rem 0.35rem 0;
+    font-size: 12px;
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 4px;
+    transition: color 0.1s;
+  }
+  .class-item:hover { color: var(--color-text-primary); }
+  .class-item.active-class { color: var(--violeta); font-weight: 500; }
+  .class-item i { font-size: 13px; }
+
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    background: var(--color-background-primary);
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    padding: 0.875rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .breadcrumb { font-size: 13px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; }
+  .breadcrumb span { color: var(--color-text-primary); font-weight: 500; }
+  .progress-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .progress-label { font-size: 12px; color: var(--color-text-secondary); }
+  .progress-bar {
+    width: 100px; height: 5px;
+    background: var(--color-background-secondary);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill { height: 100%; border-radius: 99px; background: var(--verde); transition: width 0.3s; }
+
+  .content { flex: 1; overflow-y: auto; padding: 1.5rem; }
+
+  .class-title { font-size: 20px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+  .class-meta { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.25rem; }
+
+  .slideshow {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .slide {
+    display: none;
+    flex-direction: column;
+  }
+  .slide.active { display: flex; }
+
+  .slide-image {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: #fff;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .slide-body { padding: 1.25rem 1.5rem; }
+  .slide-num { font-size: 11px; color: var(--color-text-secondary); margin-bottom: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .slide-heading { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.5rem; }
+  .slide-text { font-size: 14px; color: var(--color-text-secondary); line-height: 1.65; }
+
+  .slide-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.5rem;
+    border-top: 0.5px solid var(--color-border-tertiary);
+  }
+  .slide-btn {
+    background: none;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--color-text-primary);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .slide-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .slide-btn:not(:disabled):hover { background: var(--color-background-secondary); }
+  .slide-dots { display: flex; gap: 5px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-border-secondary); cursor: pointer; transition: background 0.15s; }
+  .dot.active { background: var(--violeta); }
+
+  .material-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: var(--border-radius-md);
+    font-weight: 500;
+  }
+
+  .home-view { padding: 0.5rem 0; }
+  .home-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+  .home-sub { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .courses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .course-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.25rem;
+    cursor: pointer;
+    transition: border-color 0.15s;
+  }
+  .course-card:hover { border-color: var(--color-border-secondary); }
+  .course-card-accent { width: 32px; height: 4px; border-radius: 99px; margin-bottom: 0.75rem; }
+  .course-card-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+  .course-card-level { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .course-card-info { font-size: 12px; color: var(--color-text-secondary); display: flex; gap: 10px; }
+</style>
+
+<h2 class="sr-only">Academia Aurica — plataforma de cursos online de maquillaje, expresión y desarrollo personal</h2>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-title">Academia Áurica</div>
+      <div class="logo-sub">maquillaje · expresión · alma</div>
+    </div>
+    <div class="course-nav" id="courseNav"></div>
+  </div>
+  <div class="main">
+    <div class="topbar">
+      <div class="breadcrumb" id="breadcrumb"><i class="ti ti-home" aria-hidden="true"></i> <span>Inicio</span></div>
+      <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+        <span class="progress-label" id="progressLabel">0%</span>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="content" id="mainContent"></div>
+  </div>
+</div>
+
+<script>
+const courses = [
+  {
+    id: 0, name: "Automaquillaje", level: "Inicial", color: "#3B6D11", colorLight: "#EAF3DE", colorText: "#27500A",
+    icon: "ti-mirror",
+    desc: "Aprendé a maquillarte con confianza, respetando tu esencia y realzando tu belleza natural.",
+    modules: [
+      { name: "Introducción al maquillaje", classes: [
+        { name: "Conocé tu piel", slides: [
+          { heading: "Tipos de piel", text: "Seca, mixta, grasa o sensible — cada piel tiene su propio lenguaje. Aprender a escucharla es el primer paso.", bg: "#3B6D11" },
+          { heading: "Preparación y limpieza", text: "Una base limpia e hidratada es el lienzo ideal. La rutina de skincare antes del maquillaje hace toda la diferencia.", bg: "#639922" },
+          { heading: "El tono y subtono", text: "Frío, cálido o neutro — identificar tu subtono te guía para elegir bases, correctores y labiales que favorezcan.", bg: "#27500A" },
+        ]},
+        { name: "Herramientas esenciales", slides: [
+          { heading: "Pinceles y esponjas", text: "Cada herramienta tiene su propósito. Conocer cuándo usar un pincel plano vs uno difuminador transforma el resultado.", bg: "#3B6D11" },
+          { heading: "Limpieza de pinceles", text: "Pinceles limpios = maquillaje prolijo. Te enseñamos la rutina rápida para mantenerlos en perfecto estado.", bg: "#639922" },
+        ]},
+      ]},
+      { name: "Base y corrección", classes: [
+        { name: "Aplicación de base", slides: [
+          { heading: "Cobertura y acabado", text: "Ligera, media o total — elegir la cobertura adecuada para cada ocasión es clave para un look natural o glamoroso.", bg: "#534AB7" },
+          { heading: "Técnica de difuminado", text: "Movimientos circulares, tap-tap o deslizamiento — cada técnica crea un acabado diferente sobre la piel.", bg: "#3C3489" },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 1, name: "Maquillaje & Expresión", level: "Intermedio", color: "#7B1F3A", colorLight: "#FBEAF0", colorText: "#72243E",
+    icon: "ti-brush",
+    desc: "El maquillaje como lenguaje artístico. Técnicas avanzadas para expresar quién sos.",
+    modules: [
+      { name: "Ojos y mirada", classes: [
+        { name: "Técnica de ojos ahumados", slides: [
+          { heading: "La base del ahumado", text: "El secreto está en difuminar bien antes de agregar intensidad. Construir por capas da profundidad sin ensuciar.", bg: "#7B1F3A" },
+          { heading: "Colores y combinaciones", text: "Desde el clásico negro hasta el ahumado colorido — la teoría del color aplicada a los ojos.", bg: "#993556" },
+          { heading: "Delineado y máscara", text: "El delineado define, la máscara abre. Aprendé el orden correcto para un resultado impactante.", bg: "#4B1528" },
+        ]},
+        { name: "Cejas: forma y color", slides: [
+          { heading: "Arquitectura de cejas", text: "El inicio, el arco y el final — tres puntos que enmarcan tu mirada. Medición y marcación paso a paso.", bg: "#7B1F3A" },
+          { heading: "Relleno y definición", text: "Lápiz, polvo o gel — cada producto da un acabado distinto. Elegí según la densidad natural de tus cejas.", bg: "#993556" },
+        ]},
+      ]},
+      { name: "Labios y expresión", classes: [
+        { name: "Labios perfectos", slides: [
+          { heading: "Perfilar y rellenar", text: "El delineador de labios no solo define — también prolonga la duración del labial. Técnica y selección de tono.", bg: "#7B1F3A" },
+          { heading: "Labiales según el momento", text: "Mate, satinado, gloss — cada acabado comunica algo. Construí tu paleta de labiales esenciales.", bg: "#4B1528" },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 2, name: "Progreso Personal", level: "Avanzado", color: "#534AB7", colorLight: "#EEEDFE", colorText: "#3C3489",
+    icon: "ti-sparkles",
+    desc: "Trabajo interno, autoconocimiento y expansión personal desde el cuerpo y la imagen.",
+    modules: [
+      { name: "Identidad y autoconocimiento", classes: [
+        { name: "¿Quién sos hoy?", slides: [
+          { heading: "El espejo interior", text: "Antes de maquillarte, conectá con quién sos. El autoconocimiento es la base de toda transformación.", bg: "#534AB7" },
+          { heading: "Creencias y cuerpo", text: "Lo que creemos de nosotras se refleja en cómo nos presentamos al mundo. Identificá patrones limitantes.", bg: "#3C3489" },
+          { heading: "Movimiento y presencia", text: "La postura y el movimiento comunican antes de que hables. Ejercicios para habitar tu cuerpo con confianza.", bg: "#7F77DD" },
+        ]},
+        { name: "El ritual de la mañana", slides: [
+          { heading: "Intención antes del espejo", text: "Comenzar el ritual del maquillaje desde un lugar consciente cambia toda la energía del día.", bg: "#534AB7" },
+          { heading: "Afirmaciones y presencia", text: "Pequeños rituales de reconocimiento propio para integrar al momento de maquillarte.", bg: "#3C3489" },
+        ]},
+      ]},
+    ]
+  },
+  {
+    id: 3, name: "Identidad & Esoterismo", level: "Profesional", color: "#AFA9EC", colorLight: "#EEEDFE", colorText: "#3C3489",
+    icon: "ti-moon-stars",
+    desc: "Creatividad, simbolismo, magia y expresión del alma a través del arte y el maquillaje.",
+    modules: [
+      { name: "Maquillaje ritual", classes: [
+        { name: "Simbolismo y color", slides: [
+          { heading: "El lenguaje de los colores", text: "Cada color tiene una vibración, un mensaje, una intención. Aprendé a construir looks con propósito energético.", bg: "#534AB7" },
+          { heading: "Arquetipos y maquillaje", text: "Diosa, guerrera, musa, bruja — explorar arquetipos femeninos a través del maquillaje y la expresión.", bg: "#3C3489" },
+          { heading: "Rituales de belleza", text: "Crear un espacio sagrado para tu ritual de maquillaje: intención, elementos, aromas y música.", bg: "#7F77DD" },
+        ]},
+        { name: "Luna y creatividad", slides: [
+          { heading: "Ciclos lunares y belleza", text: "Luna nueva para renovar looks, luna llena para brillar — sincronizá tu expresión con los ciclos naturales.", bg: "#534AB7" },
+          { heading: "Looks de luna llena", text: "Brillos, destellos y colores vibrantes — el momento perfecto para atreverte con algo diferente.", bg: "#AFA9EC" },
+        ]},
+      ]},
+      { name: "Arte & creatividad libre", classes: [
+        { name: "Maquillaje artístico", slides: [
+          { heading: "El rostro como lienzo", text: "Sin reglas, solo expresión. Técnicas de body painting, diseños abstractos y arte facial conceptual.", bg: "#7B1F3A" },
+          { heading: "Inspiración y referentes", text: "Artistas, culturas y movimientos que han hecho del maquillaje un arte elevado. Construí tu propia visión.", bg: "#993556" },
+        ]},
+      ]},
+    ]
+  }
+];
+
+let currentCourse = null;
+let currentModule = null;
+let currentClass = null;
+let currentSlide = 0;
+
+function renderSidebar() {
+  const nav = document.getElementById('courseNav');
+  nav.innerHTML = '';
+  const homeBtn = document.createElement('div');
+  homeBtn.className = 'course-item' + (currentCourse === null ? ' active' : '');
+  homeBtn.innerHTML = `<i class="ti ti-home" aria-hidden="true" style="font-size:14px;color:var(--gris)"></i><div><div class="course-name">Inicio</div></div>`;
+  homeBtn.onclick = () => { currentCourse = null; currentModule = null; currentClass = null; render(); };
+  nav.appendChild(homeBtn);
+
+  courses.forEach((c, ci) => {
+    const item = document.createElement('div');
+    item.className = 'course-item' + (currentCourse === ci ? ' active' : '');
+    item.innerHTML = `<div class="course-dot" style="background:${c.color}"></div><div><div class="course-name">${c.name}</div><div class="course-level">${c.level}</div></div>`;
+    item.onclick = () => { currentCourse = ci; currentModule = 0; currentClass = 0; currentSlide = 0; render(); };
+    nav.appendChild(item);
+
+    if (currentCourse === ci) {
+      const ml = document.createElement('div');
+      ml.className = 'module-list';
+      c.modules.forEach((mod, mi) => {
+        const mh = document.createElement('div');
+        mh.className = 'module-header';
+        mh.textContent = mod.name;
+        ml.appendChild(mh);
+        mod.classes.forEach((cls, cli) => {
+          const cl = document.createElement('div');
+          cl.className = 'class-item' + (currentModule === mi && currentClass === cli ? ' active-class' : '');
+          cl.innerHTML = `<i class="ti ti-player-play" aria-hidden="true"></i>${cls.name}`;
+          cl.onclick = (e) => { e.stopPropagation(); currentModule = mi; currentClass = cli; currentSlide = 0; render(); };
+          ml.appendChild(cl);
+        });
+      });
+      nav.appendChild(ml);
+    }
+  });
+}
+
+function renderHome() {
+  document.getElementById('breadcrumb').innerHTML = `<i class="ti ti-home" aria-hidden="true"></i> <span>Inicio</span>`;
+  document.getElementById('progressWrap').style.display = 'none';
+  const c = document.getElementById('mainContent');
+  c.innerHTML = `<div class="home-view">
+    <div class="home-title">Bienvenida a Academia Áurica</div>
+    <div class="home-sub">Donde el maquillaje, la expresión, el trabajo personal y el esoterismo se unen.</div>
+    <div class="courses-grid" id="coursesGrid"></div>
+  </div>`;
+  const grid = document.getElementById('coursesGrid');
+  courses.forEach((course, ci) => {
+    const card = document.createElement('div');
+    card.className = 'course-card';
+    const totalClasses = course.modules.reduce((a, m) => a + m.classes.length, 0);
+    card.innerHTML = `<div class="course-card-accent" style="background:${course.color}"></div>
+      <div class="course-card-title">${course.name}</div>
+      <div class="course-card-level">${course.level}</div>
+      <div class="course-card-info"><span><i class="ti ti-layout-list" aria-hidden="true"></i> ${course.modules.length} módulos</span><span><i class="ti ti-player-play" aria-hidden="true"></i> ${totalClasses} clases</span></div>`;
+    card.onclick = () => { currentCourse = ci; currentModule = 0; currentClass = 0; currentSlide = 0; render(); };
+    grid.appendChild(card);
+  });
+}
+
+function renderClass() {
+  const course = courses[currentCourse];
+  const mod = course.modules[currentModule];
+  const cls = mod.classes[currentClass];
+  const slides = cls.slides;
+  const totalClasses = course.modules.reduce((a, m) => a + m.classes.length, 0);
+  let done = 0;
+  course.modules.forEach((m, mi) => { m.classes.forEach((cl, cli) => { if (mi < currentModule || (mi === currentModule && cli <= currentClass)) done++; }); });
+  const pct = Math.round((done / totalClasses) * 100);
+
+  document.getElementById('breadcrumb').innerHTML = `<i class="ti ti-home" onclick="goHome()" style="cursor:pointer" aria-hidden="true"></i> <i class="ti ti-chevron-right" aria-hidden="true" style="font-size:11px"></i> ${course.name} <i class="ti ti-chevron-right" aria-hidden="true" style="font-size:11px"></i> <span>${cls.name}</span>`;
+  const pw = document.getElementById('progressWrap');
+  pw.style.display = 'flex';
+  document.getElementById('progressLabel').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+
+  const content = document.getElementById('mainContent');
+  let slidesHTML = slides.map((s, i) => `
+    <div class="slide ${i === currentSlide ? 'active' : ''}" data-slide="${i}">
+      <div class="slide-image" style="background:${s.bg}">
+        <i class="ti ${course.icon}" aria-hidden="true" style="font-size:56px;opacity:0.3;position:absolute"></i>
+        <span style="position:relative;z-index:1;padding:0 2rem;text-align:center;font-size:17px;">${s.heading}</span>
+      </div>
+      <div class="slide-body">
+        <div class="slide-num">Diapositiva ${i+1} de ${slides.length}</div>
+        <div class="slide-heading">${s.heading}</div>
+        <div class="slide-text">${s.text}</div>
+      </div>
+    </div>`).join('');
+
+  let dotsHTML = slides.map((_, i) => `<div class="dot ${i === currentSlide ? 'active' : ''}" onclick="goSlide(${i})"></div>`).join('');
+
+  content.innerHTML = `
+    <div class="class-title">${cls.name}</div>
+    <div class="class-meta">${mod.name} &middot; ${course.name}</div>
+    <div class="slideshow">
+      <div style="position:relative;overflow:hidden;">
+        ${slidesHTML}
+      </div>
+      <div class="slide-controls">
+        <button class="slide-btn" onclick="prevSlide()" id="prevBtn" ${currentSlide === 0 ? 'disabled' : ''}><i class="ti ti-arrow-left" aria-hidden="true"></i> Anterior</button>
+        <div class="slide-dots">${dotsHTML}</div>
+        <button class="slide-btn" onclick="nextSlide()" id="nextBtn" ${currentSlide === slides.length - 1 ? 'disabled' : ''}>Siguiente <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:0.5rem;">
+      <span class="material-badge" style="background:${course.colorLight};color:${course.colorText}"><i class="ti ti-photo" aria-hidden="true"></i> ${slides.length} slides</span>
+      <span class="material-badge" style="background:var(--color-background-secondary);color:var(--color-text-secondary)"><i class="ti ti-clock" aria-hidden="true"></i> ~${slides.length * 3} min</span>
+    </div>`;
+}
+
+function render() {
+  renderSidebar();
+  if (currentCourse === null) { renderHome(); return; }
+  renderClass();
+}
+
+function goHome() { currentCourse = null; currentModule = null; currentClass = null; render(); }
+function prevSlide() { if (currentSlide > 0) { currentSlide--; render(); } }
+function nextSlide() { const s = courses[currentCourse].modules[currentModule].classes[currentClass].slides; if (currentSlide < s.length - 1) { currentSlide++; render(); } }
+function goSlide(i) { currentSlide = i; render(); }
+
+render();
+</script>
